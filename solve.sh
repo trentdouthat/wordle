@@ -112,16 +112,16 @@ while (( turn <= 6 )); do
         }
     }' "$TMP_CANDIDATES" | sort -nr | head -n 10 | sort -n | awk -v red="$RED" -v reset="$RESET" -v total="$count" '
     {
-        lines[NR] = $0
         scores[NR] = $1
         words[NR] = $2
+        if (NR == 1 || $1 > max) max = $1
     }
     END {
         if (total > NR) {
             printf "  ... (%d lower-scoring hidden)\n", total - NR
         }
         for (i = 1; i <= NR; i++) {
-            if (i == NR) {
+            if (scores[i] == max) {
                 printf "%s%6d  %s  (top pick)%s\n", red, scores[i], words[i], reset
             } else {
                 printf "%6d  %s\n", scores[i], words[i]
